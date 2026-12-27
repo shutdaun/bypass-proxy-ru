@@ -6,7 +6,7 @@
 
 ## Установка
 
-Установи из [AMO](https://addons.mozilla.org/firefox/addon/bypass-proxy-ru/), открой настройки и укажи SOCKS5. Если SOCKS5 не задан, используется прокси, настроенный в самом Firefox.
+Установи из [AMO](https://addons.mozilla.org/firefox/addon/bypass-proxy/), открой настройки и укажи SOCKS5. Если SOCKS5 не задан, используется прокси, настроенный в самом Firefox.
 
 ## Ссылки
 

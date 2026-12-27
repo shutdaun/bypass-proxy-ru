@@ -6,7 +6,7 @@
 
 ## Install
 
-Install from [AMO](https://addons.mozilla.org/firefox/addon/bypass-proxy-ru/), open the options page and set SOCKS5. If SOCKS5 is not set, the proxy configured in Firefox itself is used.
+Install from [AMO](https://addons.mozilla.org/firefox/addon/bypass-proxy/), open the options page and set SOCKS5. If SOCKS5 is not set, the proxy configured in Firefox itself is used.
 
 ## Links
 
