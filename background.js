@@ -21,7 +21,6 @@ const PROXY = undefined;
 const state = {
   ...DEFAULTS,
   socks: { ...DEFAULTS.socks },
-  domains: [],
   matchers: [],
   geo: GeoSite.empty,
   geoUpdatedAt: 0,
@@ -126,14 +125,14 @@ async function updateGeo() {
     const geo = { domains: data, updatedAt: Date.now() };
     await browser.storage.local.set({ [GEO_KEY]: geo });
     applyGeo(geo);
-    state.geoFailedAt = 0;
   } catch (error) {
     state.geoError = String(error.message || error);
     state.geoFailedAt = Date.now();
+  } finally {
+    state.geoPending = false;
+    state.geoLoaded = 0;
+    state.geoTotal = 0;
   }
-  state.geoPending = false;
-  state.geoLoaded = 0;
-  state.geoTotal = 0;
   return status();
 }
 
@@ -165,7 +164,7 @@ function decide(details) {
 
   for (const matcher of state.matchers) {
     if (matcher.test(details.url)) return matcher.raw;
-    if (details.documentUrl !== details.url && matcher.test(details.documentUrl)) {
+    if (details.documentUrl && details.documentUrl !== details.url && matcher.test(details.documentUrl)) {
       return matcher.raw;
     }
   }
@@ -215,10 +214,6 @@ function status() {
   };
 }
 
-function snapshot() {
-  return Promise.resolve(status());
-}
-
 function broadcast(message) {
   for (const port of ports.slice()) {
     try {
@@ -241,23 +236,20 @@ browser.runtime.onMessage.addListener((message) => {
 
   switch (message.action) {
     case "state":
-      return ready.then(snapshot);
+      return ready.then(status);
 
     case "flag":
       if (!FLAGS.includes(message.key)) return Promise.reject(new Error("неизвестный параметр"));
       state[message.key] = Boolean(message.value);
-      return save().then(snapshot);
+      return save().then(status);
 
     case "interval":
       if (!INTERVALS.includes(message.value)) return Promise.reject(new Error("неизвестный период"));
       state.interval = message.value;
-      return save().then(snapshot);
+      return save().then(status);
 
     case "update":
-      return updateGeo().then(snapshot);
-
-    case "checkUpdate":
-      return Promise.resolve(scheduleUpdate()).then(snapshot);
+      return updateGeo();
 
     case "addDomain": {
       const domain = PB.normalize(message.domain);
@@ -267,21 +259,17 @@ browser.runtime.onMessage.addListener((message) => {
         state.matchers = PB.compileAll(state.domains);
         save();
       }
-      return snapshot();
+      return Promise.resolve(status());
     }
 
     case "removeDomain":
       state.domains = state.domains.filter((item) => item !== message.domain);
       state.matchers = PB.compileAll(state.domains);
-      return save().then(snapshot);
+      return save().then(status);
 
     case "socks":
       state.socks = normalizeSocks(message.value);
-      return save().then(snapshot);
-
-    case "clearSocks":
-      state.socks = { ...DEFAULTS.socks };
-      return save().then(snapshot);
+      return save().then(status);
 
     default:
       return undefined;

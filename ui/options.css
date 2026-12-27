@@ -3,12 +3,11 @@
   --bg: #0d1117;
   --panel: #161b22;
   --line: #30363d;
-  --field: #010409;
-  --field-on: #21262d;
+  --field: #0d1117;
   --text: #e6edf3;
   --muted: #8b949e;
-  --accent: #e6edf3;
-  --accent-strong: #ffffff;
+  --accent: #58a6ff;
+  --on-accent: #0d1117;
   --danger: #f85149;
 }
 
@@ -31,18 +30,15 @@ main {
 
 h1 {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--accent-strong);
+  color: var(--text);
 }
 
 h2 {
-  margin: 0 0 8px;
-  font-size: 11px;
+  margin: 0 0 10px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text);
 }
 
@@ -54,20 +50,14 @@ header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding-bottom: 12px;
-}
-
-#state-label {
-  color: var(--muted);
-  font-size: 12px;
+  padding-bottom: 14px;
 }
 
 section {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
 }
 
 .row {
@@ -75,17 +65,17 @@ section {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 30px;
+  min-height: 32px;
 }
 
 .row + .row {
-  margin-top: 2px;
+  margin-top: 8px;
 }
 
 .proxy-grid {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 4px 10px;
+  gap: 8px 12px;
   align-items: center;
   margin-top: 4px;
 }
@@ -95,29 +85,31 @@ section {
   white-space: nowrap;
 }
 
+.proxy-grid > label:nth-last-of-type(1),
+.proxy-grid > input[type="checkbox"] {
+  margin-top: 8px;
+}
+
 .proxy-grid > input[type="checkbox"] {
   justify-self: end;
 }
 
-.proxy-grid > label:nth-last-of-type(1),
-.proxy-grid > input[type="checkbox"] {
-  margin-top: 10px;
-}
-
-.proxy-grid + .row {
-  margin-top: 10px;
-}
-
 p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
 }
 
 .muted {
   color: var(--muted);
 }
 
+.source {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
 .bar {
-  height: 4px;
+  height: 6px;
   margin-top: 8px;
   background: var(--field);
   border: 1px solid var(--line);
@@ -140,93 +132,86 @@ p {
 input[type="text"] {
   flex: 1;
   min-width: 0;
-  padding: 6px 9px;
+  padding: 6px 8px;
   background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 5px;
   color: var(--text);
   font: inherit;
 }
 
 input[type="text"]::placeholder {
   color: var(--muted);
-  opacity: 0.75;
+  opacity: 1;
 }
 
 input[type="text"]:focus {
-  outline: none;
-  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+input[type="text"]:disabled {
+  color: var(--muted);
+  cursor: default;
+  border-color: var(--line);
 }
 
 input[type="checkbox"] {
   appearance: none;
-  width: 34px;
-  height: 18px;
+  -moz-appearance: none;
+  position: relative;
+  width: 16px;
+  height: 16px;
   margin: 0;
+  flex: none;
   background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 9px;
-  flex: none;
-  position: relative;
   cursor: pointer;
 }
 
-input[type="checkbox"]::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--muted);
+input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-input[type="checkbox"]:checked {
-  background: var(--field-on);
-  border-color: var(--accent);
+input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 input[type="checkbox"]:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--accent-strong);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-input[type="checkbox"]:checked::after {
-  transform: translateX(16px);
-  background: var(--accent);
 }
 
 select,
 button {
-  appearance: none;
-  -moz-appearance: none;
-  padding: 6px 11px;
-  background: var(--field);
+  padding: 6px 10px;
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 5px;
   color: var(--text);
   font: inherit;
   cursor: pointer;
 }
 
-select {
-  padding: 6px 28px 6px 9px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b949e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 9px center;
-}
-
+select:hover:not(:disabled),
 button:hover:not(:disabled),
-select:hover {
+input[type="text"]:hover:not(:disabled) {
   border-color: var(--accent);
 }
 
+select:disabled,
 button:disabled {
-  opacity: 0.5;
+  color: var(--muted);
   cursor: default;
   border-color: var(--line);
 }
@@ -240,22 +225,21 @@ ul {
 
 ul.rules {
   border-top: 0;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 ul.rules li {
   display: block;
-  padding: 2px 0;
+  padding: 3px 0;
   border-bottom: 0;
 }
 
 ul.rules code {
   font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
-  font-size: 11.5px;
-  color: var(--accent-strong);
+  font-size: 12px;
+  color: var(--text);
   background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 4px;
   padding: 1px 5px;
 }
 
@@ -264,7 +248,7 @@ li {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 0;
+  padding: 7px 0;
   border-bottom: 1px solid var(--line);
   word-break: break-all;
 }
@@ -279,16 +263,22 @@ a {
   text-decoration: none;
 }
 
+a:hover {
+  text-decoration: underline;
+}
+
 footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 2px;
+  gap: 16px;
+  padding-top: 4px;
 }
 
 footer a {
-  font-size: 12px;
+  font-size: 13px;
+  padding: 6px 2px;
+  white-space: nowrap;
 }
 
 body.popup {
@@ -297,12 +287,12 @@ body.popup {
 }
 
 body.popup h1 {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 body.popup section {
-  padding: 10px 12px;
-  margin-bottom: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
 }
 
 body.popup #domains {

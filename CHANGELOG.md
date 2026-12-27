@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.4
+
+- Disabled period without auto-update.
+- Moved UI strings to ui/strings.js.
+
+## 2.2.3
+
+- Removed proxy status and clear button.
+- Moved geosite block, renamed header and source link.
+
 ## 2.2.1
 
 - Changed the interface colours to white.

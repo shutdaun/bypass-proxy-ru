@@ -3,8 +3,50 @@
 const el = (id) => document.getElementById(id);
 const send = (message) => browser.runtime.sendMessage(message);
 
-const DATE = new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" });
+const DATE = new Intl.DateTimeFormat(STRINGS.locale, { dateStyle: "medium", timeStyle: "short" });
 const MB = 1048576;
+
+function applyText() {
+  el("page-title").textContent = STRINGS.title;
+  el("heading").textContent = STRINGS.title;
+  el("enabled-text").textContent = STRINGS.enabled;
+  el("geosite-text").textContent = STRINGS.geosite;
+  el("proxy-heading").textContent = STRINGS.proxy;
+  el("socks-host-label").textContent = STRINGS.host;
+  el("socks-port-label").textContent = STRINGS.port;
+  el("socks-username-label").textContent = STRINGS.username;
+  el("socks-password-label").textContent = STRINGS.password;
+  el("socks-proxydns-label").textContent = STRINGS.proxyDns;
+  el("domains-heading").textContent = STRINGS.domains;
+  el("domain-input").placeholder = STRINGS.domainPlaceholder;
+  el("domain-add").textContent = STRINGS.addDomain;
+  el("geosite-heading").textContent = STRINGS.geositeTitle;
+  el("update").textContent = STRINGS.update;
+  el("auto-update-text").textContent = STRINGS.autoUpdate;
+  el("interval-label").textContent = STRINGS.period;
+  el("interval-1").textContent = STRINGS.intervals[1];
+  el("interval-7").textContent = STRINGS.intervals[7];
+  el("interval-30").textContent = STRINGS.intervals[30];
+  el("geo-source").textContent = STRINGS.source;
+  const openOptions = el("open-options");
+  if (openOptions) openOptions.textContent = STRINGS.openOptions;
+}
+
+function renderRules() {
+  const list = el("rules");
+  if (!list) return;
+  list.textContent = "";
+  for (const rule of STRINGS.rules) {
+    const item = document.createElement("li");
+    const code = document.createElement("code");
+    const text = document.createElement("span");
+    code.textContent = rule.code;
+    text.textContent = STRINGS.separator + rule.text;
+    item.append(code);
+    item.append(text);
+    list.append(item);
+  }
+}
 
 function renderProgress(geo) {
   const bar = el("geo-bar");
@@ -18,38 +60,31 @@ function renderProgress(geo) {
 
   const status = el("geo-status");
   if (!done) {
-    status.textContent = "Загрузка списка…";
+    status.textContent = STRINGS.loading;
     return;
   }
-  status.textContent =
-    "Загрузка " +
-    (geo.loaded / MB).toFixed(1) +
-    " из " +
-    (geo.total / MB).toFixed(1) +
-    " МБ, " +
-    Math.round(ratio * 100) +
-    "%";
+  status.textContent = STRINGS.loadingProgress(
+    (geo.loaded / MB).toFixed(1),
+    (geo.total / MB).toFixed(1),
+    Math.round(ratio * 100)
+  );
 }
 
 function renderGeo(state) {
   const geo = state.geo;
   renderProgress(geo);
   if (!geo.size) {
-    el("geo-status").textContent =
-      geo.error ? "Список не загружен: " + geo.error : "Список не загружен";
+    el("geo-status").textContent = geo.error
+      ? STRINGS.geoNotLoadedError(geo.error)
+      : STRINGS.geoNotLoaded;
     return;
   }
-  const when = geo.updatedAt ? DATE.format(new Date(geo.updatedAt)) : "—";
-  let text =
-    geo.size +
-    " доменов из файла, " +
-    geo.categories +
-    " категорий, обновлён " +
-    when;
+  const when = geo.updatedAt ? DATE.format(new Date(geo.updatedAt)) : STRINGS.empty;
+  let text = STRINGS.geoSummary(geo.size, geo.categories, when);
   if (geo.error) {
-    text += ", последняя попытка не удалась: " + geo.error;
+    text += STRINGS.geoLastError(geo.error);
     if (geo.retryAt > Date.now()) {
-      text += ", повтор " + DATE.format(new Date(geo.retryAt));
+      text += STRINGS.geoRetry(DATE.format(new Date(geo.retryAt)));
     }
   }
   el("geo-status").textContent = text;
@@ -61,7 +96,7 @@ function renderDomains(domains) {
   if (!domains.length) {
     const item = document.createElement("li");
     item.className = "muted";
-    item.textContent = "Список пуст";
+    item.textContent = STRINGS.domainsEmpty;
     list.append(item);
     return;
   }
@@ -69,7 +104,7 @@ function renderDomains(domains) {
     const item = document.createElement("li");
     item.textContent = domain;
     const remove = document.createElement("button");
-    remove.textContent = "Удалить";
+    remove.textContent = STRINGS.removeDomain;
     remove.addEventListener("click", async () => {
       render(await send({ action: "removeDomain", domain }));
     });
@@ -85,9 +120,6 @@ function renderSocks(state) {
   el("socks-username").value = socks.username;
   el("socks-password").value = socks.password;
   el("socks-proxydns").checked = socks.proxyDNS;
-  el("socks-status").textContent = state.socksActive
-    ? "SOCKS5 " + socks.host + ":" + socks.port
-    : "Прокси не задан";
 }
 
 function collectSocks() {
@@ -107,6 +139,7 @@ function render(state) {
   el("geosite").disabled = !state.enabled;
   el("autoUpdate").checked = state.autoUpdate;
   el("interval").value = String(state.interval);
+  el("interval").disabled = !state.autoUpdate;
   el("domain-input").disabled = !state.enabled;
   el("domain-add").disabled = !state.enabled;
   el("geo-source").href = state.geo.source;
@@ -114,7 +147,7 @@ function render(state) {
   renderGeo(state);
   renderDomains(state.domains);
   el("domains-status").textContent = state.domains.length
-    ? state.domains.length + " правил"
+    ? STRINGS.domainsCount(state.domains.length)
     : "";
 }
 
@@ -137,10 +170,6 @@ for (const name of ["host", "port", "username", "password", "proxydns"]) {
     update({ action: "socks", value: collectSocks() })
   );
 }
-
-el("socks-clear").addEventListener("click", () =>
-  update({ action: "clearSocks" })
-);
 
 el("update").addEventListener("click", async () => {
   el("update").disabled = true;
@@ -175,6 +204,8 @@ if (openOptions) {
   });
 }
 
+applyText();
+renderRules();
 update({ action: "state" });
 
 if (browser.runtime.connect) {

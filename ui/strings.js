@@ -1,0 +1,48 @@
+"use strict";
+
+const STRINGS = {
+  locale: "ru-RU",
+  title: "Bypass proxy",
+  enabled: "Расширение включено",
+  geosite: "Российские сайты без прокси",
+  proxy: "Прокси",
+  host: "Хост",
+  port: "Порт",
+  username: "Логин",
+  password: "Пароль",
+  proxyDns: "DNS через прокси",
+  domains: "Свои домены",
+  domainPlaceholder: "example.com",
+  addDomain: "Добавить",
+  domainsEmpty: "Список пуст",
+  removeDomain: "Удалить",
+  domainsCount: (count) => count + " правил",
+  rules: [
+    { code: "example.com", text: "хост и все поддомены, любой путь" },
+    { code: "*.local", text: "только поддомены, сам local не обходит" },
+    { code: "https://site.ru/path", text: "только этот путь" },
+    { code: "*://*.cdn.net/*", text: "любая схема, поддомены и любой путь" },
+  ],
+  geositeTitle: "Список geosite",
+  update: "Обновить",
+  autoUpdate: "Обновлять автоматически",
+  period: "Период",
+  intervals: {
+    1: "каждый день",
+    7: "раз в неделю",
+    30: "раз в месяц",
+  },
+  source: "список geosite",
+  openOptions: "Все настройки",
+  empty: "-",
+  separator: " - ",
+  loading: "Загрузка списка…",
+  loadingProgress: (loaded, total, percent) =>
+    "Загрузка " + loaded + " из " + total + " МБ, " + percent + "%",
+  geoNotLoaded: "Список не загружен",
+  geoNotLoadedError: (error) => "Список не загружен: " + error,
+  geoSummary: (size, categories, when) =>
+    size + " доменов из файла, " + categories + " категорий, обновлён " + when,
+  geoLastError: (error) => ", последняя попытка не удалась: " + error,
+  geoRetry: (when) => ", повтор " + when,
+};
